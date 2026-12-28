@@ -1,0 +1,613 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Billing System</title>
+
+<style>
+
+/* General */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f5f7;
+    color: #333;
+}
+
+/* Header */
+
+header {
+    background: #222;
+    color: white;
+    padding: 22px 6%;
+}
+
+header h2 {
+    font-size: 26px;
+}
+
+/* Main */
+
+.container {
+    width: 90%;
+    margin: 30px auto;
+}
+
+.heading {
+    margin-bottom: 25px;
+}
+
+.heading h1 {
+    margin-bottom: 10px;
+}
+
+/* Search */
+
+.search-box {
+    margin-bottom: 30px;
+}
+
+.search-box input {
+    width: 100%;
+    padding: 15px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    outline: none;
+}
+
+.search-box input:focus {
+    border-color: #222;
+}
+
+/* Material products */
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.product-card {
+    background: white;
+    padding: 25px 15px;
+    text-align: center;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    border-color: #222;
+}
+
+.product-card h3 {
+    margin-bottom: 10px;
+}
+
+.product-card p {
+    color: #777;
+    font-size: 14px;
+}
+
+/* Material details */
+
+.details {
+    display: none;
+    background: white;
+    padding: 25px;
+    margin-top: 30px;
+    border-radius: 8px;
+}
+
+.details h2 {
+    margin-bottom: 20px;
+}
+
+/* Colours */
+
+.color-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.color-btn {
+    padding: 10px 18px;
+    border: 1px solid #ccc;
+    background: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.color-btn:hover,
+.color-btn.active {
+    background: #222;
+    color: white;
+}
+
+/* Selected product */
+
+.product-info {
+    border-top: 1px solid #ddd;
+    padding-top: 20px;
+    display: none;
+}
+
+.product-info p {
+    margin: 12px 0;
+}
+
+.product-info input {
+    padding: 10px;
+    width: 100px;
+}
+
+.total {
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+.close-btn {
+    padding: 10px 20px;
+    background: #222;
+    color: white;
+    border: none;
+    cursor: pointer;
+    margin-top: 15px;
+    border-radius: 5px;
+}
+
+/* Responsive */
+
+@media(max-width: 900px) {
+    .product-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 550px) {
+    .product-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- Header -->
+
+<header>
+    <h2>Billing System</h2>
+</header>
+
+<!-- Main Container -->
+
+<div class="container">
+
+    <div class="heading">
+        <h1>Clothing Materials</h1>
+        <p>Search and select your required fabric material.</p>
+    </div>
+
+    <!-- Search Box -->
+
+    <div class="search-box">
+        <input
+            type="text"
+            id="search"
+            placeholder="Search material... Cotton, Silk, Linen..."
+        >
+    </div>
+
+    <!-- Material List -->
+
+    <div class="product-grid" id="productGrid"></div>
+
+    <!-- Material Details -->
+
+    <div class="details" id="details">
+
+        <h2 id="materialName"></h2>
+
+        <h3>Available Colours</h3>
+
+        <br>
+
+        <div class="color-list" id="colorList"></div>
+
+        <!-- Selected Colour Details -->
+
+        <div class="product-info" id="productInfo">
+
+            <h3>Product Details</h3>
+
+            <p>Material: <span id="selectedMaterial"></span></p>
+
+            <p>Colour: <span id="selectedColor"></span></p>
+
+            <p>Price per unit: ₹<span id="price"></span></p>
+
+            <label>Quantity:</label>
+
+            <input
+                type="number"
+                id="quantity"
+                value="1"
+                min="1"
+            >
+
+            <p class="total" id="total"></p>
+
+        </div>
+
+        <button class="close-btn" onclick="closeDetails()">
+            Close
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+// Material JSON data
+
+let materials = [
+
+{
+    id: "MAT001",
+    name: "Cotton",
+    colors: ["White", "Black", "Red", "Blue", "Navy Blue",
+             "Green", "Yellow", "Pink", "Grey", "Brown"],
+    price: 250
+},
+
+{
+    id: "MAT002",
+    name: "Silk",
+    colors: ["Red", "Royal Blue", "Green", "Gold",
+             "Pink", "Purple", "Maroon", "Black"],
+    price: 850
+},
+
+{
+    id: "MAT003",
+    name: "Linen",
+    colors: ["White", "Beige", "Cream", "Brown",
+             "Grey", "Black", "Blue"],
+    price: 450
+},
+
+{
+    id: "MAT004",
+    name: "Denim",
+    colors: ["Light Blue", "Dark Blue", "Navy Blue",
+             "Black", "Grey", "White"],
+    price: 500
+},
+
+{
+    id: "MAT005",
+    name: "Wool",
+    colors: ["Black", "White", "Grey", "Brown",
+             "Beige", "Red", "Green"],
+    price: 650
+},
+
+{
+    id: "MAT006",
+    name: "Polyester",
+    colors: ["White", "Black", "Blue", "Red",
+             "Green", "Yellow", "Pink"],
+    price: 180
+},
+
+{
+    id: "MAT007",
+    name: "Rayon",
+    colors: ["Black", "White", "Pink", "Blue",
+             "Green", "Red", "Yellow"],
+    price: 220
+},
+
+{
+    id: "MAT008",
+    name: "Chiffon",
+    colors: ["White", "Black", "Pink", "Red",
+             "Blue", "Lavender", "Peach"],
+    price: 300
+},
+
+{
+    id: "MAT009",
+    name: "Georgette",
+    colors: ["Black", "Red", "Pink", "Blue",
+             "Green", "Purple", "Maroon"],
+    price: 350
+},
+
+{
+    id: "MAT010",
+    name: "Velvet",
+    colors: ["Red", "Black", "Maroon", "Royal Blue",
+             "Green", "Purple"],
+    price: 550
+},
+
+{
+    id: "MAT011",
+    name: "Satin",
+    colors: ["White", "Black", "Red", "Pink",
+             "Gold", "Blue", "Green"],
+    price: 320
+},
+
+{
+    id: "MAT012",
+    name: "Nylon",
+    colors: ["Black", "White", "Blue", "Red",
+             "Grey", "Green"],
+    price: 200
+},
+
+{
+    id: "MAT013",
+    name: "Lycra",
+    colors: ["Black", "White", "Red", "Blue",
+             "Pink", "Grey"],
+    price: 400
+},
+
+{
+    id: "MAT014",
+    name: "Khadi",
+    colors: ["White", "Cream", "Beige", "Brown",
+             "Grey", "Blue"],
+    price: 380
+},
+
+{
+    id: "MAT015",
+    name: "Jute",
+    colors: ["Natural Brown", "Beige", "Cream",
+             "White", "Black"],
+    price: 150
+},
+
+{
+    id: "MAT016",
+    name: "Viscose",
+    colors: ["White", "Black", "Blue", "Red",
+             "Pink", "Green"],
+    price: 280
+},
+
+{
+    id: "MAT017",
+    name: "Muslin",
+    colors: ["White", "Cream", "Pink", "Blue",
+             "Yellow", "Green"],
+    price: 300
+},
+
+{
+    id: "MAT018",
+    name: "Corduroy",
+    colors: ["Brown", "Black", "Navy Blue",
+             "Beige", "Green", "Grey"],
+    price: 480
+},
+
+{
+    id: "MAT019",
+    name: "Fleece",
+    colors: ["Black", "White", "Grey", "Blue",
+             "Pink", "Red"],
+    price: 350
+},
+
+{
+    id: "MAT020",
+    name: "Organza",
+    colors: ["White", "Pink", "Peach",
+             "Lavender", "Green", "Blue"],
+    price: 420
+}
+
+];
+
+
+// Display all materials
+
+function displayMaterials(data) {
+
+    let output = "";
+
+    data.forEach(function(item) {
+
+        output += `
+            <div class="product-card"
+                 onclick="showDetails('${item.id}')">
+
+                <h3>${item.name}</h3>
+
+                <p>${item.colors.length} Available Colours</p>
+
+                <p>₹${item.price} / Meter</p>
+
+            </div>
+        `;
+
+    });
+
+    if(data.length === 0) {
+        output = "<p>No materials found.</p>";
+    }
+
+    document.getElementById("productGrid").innerHTML = output;
+
+}
+
+
+// Search materials
+
+document.getElementById("search").addEventListener(
+    "input",
+    function() {
+
+        let searchValue = this.value.toLowerCase();
+
+        let filteredMaterials = materials.filter(function(item) {
+
+            return item.name.toLowerCase().includes(searchValue);
+
+        });
+
+        displayMaterials(filteredMaterials);
+
+    }
+);
+
+
+// Show material details
+
+function showDetails(id) {
+
+    let selected = materials.find(function(item) {
+
+        return item.id === id;
+
+    });
+
+    document.getElementById("materialName").innerText =
+        selected.name;
+
+    document.getElementById("productInfo").style.display = "none";
+
+    let output = "";
+
+    selected.colors.forEach(function(color) {
+
+        output += `
+            <button class="color-btn"
+                    onclick="selectColor('${id}', '${color}', this)">
+                ${color}
+            </button>
+        `;
+
+    });
+
+    document.getElementById("colorList").innerHTML = output;
+
+    document.getElementById("details").style.display = "block";
+
+    document.getElementById("details").scrollIntoView({
+        behavior: "smooth"
+    });
+
+}
+
+
+// Select colour
+
+function selectColor(id, color, btn) {
+
+    let selected = materials.find(function(item) {
+
+        return item.id === id;
+
+    });
+
+    document.getElementById("selectedMaterial").innerText =
+        selected.name;
+
+    document.getElementById("selectedColor").innerText =
+        color;
+
+    document.getElementById("price").innerText =
+        selected.price;
+
+    document.getElementById("quantity").value = 1;
+
+    document.getElementById("quantity").dataset.price =
+        selected.price;
+
+    document.querySelectorAll(".color-btn").forEach(function(button) {
+        button.classList.remove("active");
+    });
+
+    btn.classList.add("active");
+
+    document.getElementById("productInfo").style.display = "block";
+
+    calculateTotal();
+
+}
+
+
+// Calculate total price
+
+function calculateTotal() {
+
+    let quantity = Number(
+        document.getElementById("quantity").value
+    );
+
+    let price = Number(
+        document.getElementById("quantity").dataset.price
+    );
+
+    if(quantity < 1) {
+        quantity = 1;
+        document.getElementById("quantity").value = 1;
+    }
+
+    let total = quantity * price;
+
+    document.getElementById("total").innerText =
+        "Total Price: ₹" + total;
+
+}
+
+
+// Quantity change
+
+document.getElementById("quantity").addEventListener(
+    "input",
+    calculateTotal
+);
+
+
+// Close details
+
+function closeDetails() {
+
+    document.getElementById("details").style.display = "none";
+
+}
+
+
+// Initial display
+
+displayMaterials(materials);
+
+</script>
+
+</body>
+</html>
