@@ -184,6 +184,18 @@ header h2 {
         grid-template-columns: 1fr;
     }
 }
+#btnDrawer{
+    float:right;
+    margin-right:10px;
+}
+.drawer1{
+    position: fixed;
+    display: none;
+    width:300px;
+    background-color: #222;
+    height:100%;
+    right:0;
+}
 
 </style>
 </head>
@@ -194,7 +206,11 @@ header h2 {
 
 <header>
     <h2>Billing System</h2>
+    <button id="btnDrawer">+</button>
 </header>
+<div class="drawer1">
+    Helo
+</div>
 
 <!-- Main Container -->
 
@@ -606,7 +622,11 @@ function closeDetails() {
 // Initial display
 
 displayMaterials(materials);
-
+var btndr=document.getElementById("btnDrawer");
+var drcontainer=document.querySelector(".drawer1");
+btndr.onclick=function(){
+    drcontainer.style.display="block";
+}
 </script>
 
 </body>
