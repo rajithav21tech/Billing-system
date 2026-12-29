@@ -29,10 +29,14 @@ header {
     background: #222;
     color: white;
     padding: 22px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 header h2 {
     font-size: 26px;
+    margin: 0;
 }
 
 /* Main */
@@ -160,6 +164,29 @@ header h2 {
     font-weight: bold;
     margin-top: 15px;
 }
+/* Add to Cart Button */
+#btnAddCart {
+    background-color: #222;
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 15px;
+    transition: 0.3s ease;
+    width: 180px;
+}
+
+#btnAddCart:hover {
+    background-color: #444;
+    transform: translateY(-2px);
+}
+
+#btnAddCart:active {
+    transform: scale(0.97);
+}
 
 .close-btn {
     padding: 10px 20px;
@@ -170,6 +197,7 @@ header h2 {
     margin-top: 15px;
     border-radius: 5px;
 }
+
 
 /* Responsive */
 
@@ -184,18 +212,106 @@ header h2 {
         grid-template-columns: 1fr;
     }
 }
-#btnDrawer{
-    float:right;
-    margin-right:10px;
+#btnDrawer {
+    float: none;
+    margin: 0;
+    background-color: #333;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 22px;
 }
 .drawer1{
     position: fixed;
     display: none;
     width:300px;
-    background-color: #222;
+    background-color: #fff;
     height:100%;
     right:0;
+    top: 0;
+    z-index: 1000;
+    padding: 20px;
+    box-sizing: border-box;
+    box-shadow: -3px 0 10px rgba(0, 0, 0, 0.2);
+    overflow-y: auto;
 }
+/* Cart Header */
+.cart-header {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 15px;
+}
+
+.cart-header h3 {
+    margin: 0;
+}
+
+#btnClose {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    margin: 0;
+    padding: 5px;
+}
+/* Cart Items */
+#cartItems {
+    margin-top: 15px;
+}
+
+.cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #ddd;
+}
+
+.cart-item h4 {
+    margin: 0 0 5px;
+}
+
+.cart-item p {
+    margin: 0;
+    color: #666;
+}
+
+/* Remove Button */
+.cart-item button {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+/* Cart Footer */
+.cart-footer {
+    position: sticky;
+    bottom: 0;
+    background-color: white;
+    padding-top: 15px;
+    border-top: 1px solid #ddd;
+}
+
+#btnCheckout {
+    width: 100%;
+    padding: 12px;
+    background-color: #222;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
 
 </style>
 </head>
@@ -206,12 +322,23 @@ header h2 {
 
 <header>
     <h2>Billing System</h2>
-    <button id="btnDrawer">+</button>
+    <button id="btnDrawer">🛒</button>
 </header>
 <div class="drawer1">
-    Helo
-</div>
+    <div class="cart-header">
+        <h3>Shopping Cart</h3>
+        <button id="btnClose">✖</button>
+    </div>
 
+    <div id="cartItems">
+        <!-- Selected items will display here -->
+    </div>
+
+    <div class="cart-footer">
+        <h3>Total: ₹<span id="cartTotal">0</span></h3>
+        <button id="btnCheckout">Checkout</button>
+    </div>
+</div>
 <!-- Main Container -->
 
 <div class="container">
@@ -272,9 +399,9 @@ header h2 {
 
         </div>
 
-        <button class="close-btn" onclick="closeDetails()">
-            Close
-        </button>
+       <button id="btnAddCart" onclick="addToCart()">
+    Add to Cart
+</button>
 
     </div>
 
@@ -618,15 +745,106 @@ function closeDetails() {
 
 }
 
+// changes are given below-
+
+// Cart Array
+var cart = [];
+
+// Add item to cart
+function addToCart() {
+
+    var material = document.getElementById("selectedMaterial").innerText;
+    var color = document.getElementById("selectedColor").innerText;
+
+    var price = Number(document.getElementById("price").innerText);
+
+    var quantity = Number(document.getElementById("quantity").value);
+
+    var existing = cart.find(function(item) {
+        return item.material === material && item.color === color;
+    });
+
+    if(existing) {
+        existing.quantity += quantity;
+    }
+    else {
+        cart.push({
+            material: material,
+            color: color,
+            price: price,
+            quantity: quantity
+        });
+    }
+
+    displayCart();
+
+    document.querySelector(".drawer1").style.display = "block";
+}
+
+
+// Display cart items
+function displayCart() {
+
+    var output = "";
+    var total = 0;
+
+    cart.forEach(function(item, index) {
+
+        var subtotal = item.price * item.quantity;
+
+        total += subtotal;
+
+        output += `
+            <div class="cart-item">
+
+                <div>
+                    <h4>${item.material}</h4>
+                    <p>Colour: ${item.color}</p>
+                    <p>₹${item.price} × ${item.quantity}</p>
+                    <p>Subtotal: ₹${subtotal}</p>
+                </div>
+
+                <button onclick="removeItem(${index})">
+                    Remove
+                </button>
+
+            </div>
+        `;
+    });
+
+    if(cart.length === 0) {
+        output = "<p>Your cart is empty.</p>";
+    }
+
+    document.getElementById("cartItems").innerHTML = output;
+
+    document.getElementById("cartTotal").innerText = total;
+}
+
+
+// Remove item
+function removeItem(index) {
+
+    cart.splice(index, 1);
+
+    displayCart();
+}
+
+
+// Open cart
+document.getElementById("btnDrawer").onclick = function() {
+    document.querySelector(".drawer1").style.display = "block";
+};
+
+
+// Close cart
+document.getElementById("btnClose").onclick = function() {
+    document.querySelector(".drawer1").style.display = "none";
+};
+
 
 // Initial display
-
 displayMaterials(materials);
-var btndr=document.getElementById("btnDrawer");
-var drcontainer=document.querySelector(".drawer1");
-btndr.onclick=function(){
-    drcontainer.style.display="block";
-}
 </script>
 
 </body>
